@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kumbh Suraksha – Amenities</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Leaflet map styles to visually match the dashboard maps -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <!-- Icon fonts for sidebar nav + amenity markers/buttons -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <style>
+    :root {
+      --primary-orange: #f97316;
+      --bg-gray: #f1f5f9;
+      --text-dark: #1e293b;
+      --text-medium: #64748b;
+      --text-light: #94a3b8;
+      --border-soft: #e2e8f0;
+      --emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      background: var(--bg-gray);
+      min-height: 100vh;
+      color: var(--text-dark);
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 230px;
+      background: #0f172a;
+      color: #e5e7eb;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-logo-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--primary-orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 16px;
+      box-shadow: 0 6px 14px rgba(249, 115, 22, 0.45);
+    }
+
+    .sidebar-logo-text {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .side-nav-group-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #cbd5f5;
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.05s ease;
+    }
+
+    .nav-item span.nav-icon {
+      width: 18px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .nav-item:hover {
+      background: rgba(148, 163, 184, 0.18);
+    }
+
+    .nav-item.active {
+      background: #f97316;
+      color: #0f172a;
+      transform: translateY(-1px);
+    }
+
+    .nav-item.active span.nav-icon {
+      color: #0f172a;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .shell {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .page-sub {
+      font-size: 13px;
+      color: var(--text-medium);
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      font-size: 12px;
+      color: var(--text-medium);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+      padding: 18px 20px;
+    }
+
+    .map-card {
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    thead {
+      background: #f8fafc;
+    }
+
+    th,
+    td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--text-medium);
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-yellow {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+
+    .badge-blue {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--emerald);
+    }
+
+    .amenities-map-wrapper {
+      position: relative;
+      margin-top: 8px;
+    }
+
+    .amenity-picker-panel {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      z-index: 1000;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+      padding: 10px 14px;
+      font-size: 12px;
+      max-width: 260px;
+      display: none;
+    }
+
+    .amenity-picker-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .amenity-picker-sub {
+      font-size: 11px;
+      color: var(--text-medium);
+      margin-bottom: 6px;
+    }
+
+    .amenity-type-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .amenity-type-btn {
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #f8fafc;
+      padding: 4px 8px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .amenity-type-btn:hover {
+      background: #e5f2ff;
+    }
+
+    .amenity-location-input {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 6px 10px;
+      font-size: 11px;
+      margin-bottom: 8px;
+      outline: none;
+    }
+
+    .amenity-location-input::placeholder {
+      color: var(--text-light);
+    }
+
+    .amenity-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 14px;
+      box-shadow: 0 6px 12px rgba(15, 23, 42, 0.3);
+    }
+
+    @media (max-width: 768px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+      }
+
+      .side-nav {
+        flex-direction: row;
+        gap: 8px;
+      }
+
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-icon">⛯</div>
+          <div class="sidebar-logo-text">Kumbh Suraksha</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="side-nav-group-title">Overview</div>
+        <nav class="side-nav">
+          <a
+            href="{% url 'kumbh:admin_dashboard' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"
+          >
+            <span class="nav-icon"><i class="ri-dashboard-line"></i></span>
+            <span>Dashboard</span>
+          </a>
+          <a
+            href="{% url 'kumbh:admin_sos_requests' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'admin_sos_requests' %}active{% endif %}"
+          >
+            <span class="nav-icon"><i class="ri-alarm-warning-line"></i></span>
+            <span>SOS Requests</span>
+          </a>
+          <a
+            href="{% url 'kumbh:admin_lost_found' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'admin_lost_found' %}active{% endif %}"
+          >
+            <span class="nav-icon"><i class="ri-compass-3-line"></i></span>
+            <span>Lost / Found</span>
+          </a>
+          <a
+            href="{% url 'kumbh:admin_amenities' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'admin_amenities' %}active{% endif %}"
+          >
+            <span class="nav-icon"><i class="fa-solid fa-restroom"></i></span>
+            <span>Amenities</span>
+          </a>
+          <a
+            href="{% url 'kumbh:admin_crowding_zones' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'admin_crowding_zones' %}active{% endif %}"
+          >
+            <span class="nav-icon"><i class="ri-road-map-line"></i></span>
+            <span>Crowding Zones</span>
+          </a>
+          <a
+            href="{% url 'kumbh:admin_events' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'admin_events' %}active{% endif %}"
+          >
+            <span class="nav-icon"><i class="ri-calendar-line"></i></span>
+            <span>Events</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        Admin Panel • कुंभ सुरक्षा
+      </div>
+    </aside>
+
+    <div class="shell">
+      <header class="topbar">
+        <div>
+          <div class="page-title">Amenities</div>
+          <div class="page-sub">
+            On-ground facilities like toilets, water points, help desks and medical camps.
+          </div>
+        </div>
+        <div class="pill">
+          <span class="pill-dot"></span>
+          <span>Amenities operational overview</span>
+        </div>
+      </header>
+
+      <!-- Amenities map on top -->
+      <section class="card map-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Amenities Map</div>
+            <div class="card-sub">Key facilities like toilets, water, medical camps and help desks</div>
+          </div>
+        </div>
+        <div class="amenities-map-wrapper">
+          <div
+            id="amenities-map"
+            style="
+              width: 100%;
+              height: 420px;
+              border-radius: 18px;
+              border: 1px solid var(--border-soft);
+              overflow: hidden;
+            "
+          ></div>
+          <div id="amenity-picker-panel" class="amenity-picker-panel">
+            <div class="amenity-picker-header">
+              <span>Mark amenity at selected point</span>
+              <button
+                id="amenity-picker-close"
+                type="button"
+                style="border:none;background:transparent;font-size:12px;color:#94a3b8;cursor:pointer;"
+              >
+                ✕
+              </button>
+            </div>
+            <div id="amenity-picker-latlng" class="amenity-picker-sub">
+              Click on the map to choose a point.
+            </div>
+            <input
+              id="amenity-location-input"
+              class="amenity-location-input"
+              type="text"
+              placeholder="Other amenity name (for 'Other')"
+            />
+            <div class="amenity-type-buttons">
+              <button type="button" class="amenity-type-btn" data-amenity-type="toilet">
+                <i class="fa-solid fa-restroom"></i><span>Toilets</span>
+              </button>
+              <button type="button" class="amenity-type-btn" data-amenity-type="water">
+                <i class="ri-water-flash-line"></i><span>Water</span>
+              </button>
+              <button type="button" class="amenity-type-btn" data-amenity-type="medical">
+                <i class="ri-first-aid-kit-line"></i><span>Medical</span>
+              </button>
+              <button type="button" class="amenity-type-btn" data-amenity-type="helpdesk">
+                <i class="ri-customer-service-2-line"></i><span>Help Desk</span>
+              </button>
+              <button type="button" class="amenity-type-btn" data-amenity-type="food">
+                <i class="ri-restaurant-line"></i><span>Food</span>
+              </button>
+              <button type="button" class="amenity-type-btn" data-amenity-type="parking">
+                <i class="ri-parking-box-line"></i><span>Parking</span>
+              </button>
+              <button type="button" class="amenity-type-btn" data-amenity-type="accommodation">
+                <i class="ri-hotel-bed-line"></i><span>Accommodation</span>
+              </button>
+              <button type="button" class="amenity-type-btn" data-amenity-type="transport">
+                <i class="ri-bus-2-line"></i><span>Transport</span>
+              </button>
+              <button type="button" class="amenity-type-btn" data-amenity-type="worship">
+                <i class="fa-solid fa-hands-praying"></i><span>Worship</span>
+              </button>
+              <button type="button" class="amenity-type-btn" data-amenity-type="shopping">
+                <i class="ri-shopping-bag-2-line"></i><span>Shopping</span>
+              </button>
+              <button type="button" class="amenity-type-btn" data-amenity-type="other">
+                <i class="ri-map-pin-line"></i><span>Other</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Summary cards below the map -->
+      <section class="grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Amenities List</div>
+              <div class="card-sub">All amenities with their details</div>
+            </div>
+          </div>
+
+          <table id="amenity-summary-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="4" style="text-align: center; color: var(--text-light); padding: 20px;">Loading amenities...</td>
+              </tr>
+            </tbody>
+          </table>
+          
+          <!-- Pagination controls -->
+          <div id="amenity-summary-pagination" style="display: none; padding: 12px; border-top: 1px solid var(--border-soft);">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Zones with Key Amenities</div>
+              <div class="card-sub">Sample view of important amenity clusters</div>
+            </div>
+          </div>
+
+          <table id="zones-amenities-table">
+            <thead>
+              <tr>
+                <th>Zone</th>
+                <th>Facilities</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="2" style="text-align: center; color: var(--text-light); padding: 20px;">Loading zones...</td>
+              </tr>
+            </tbody>
+          </table>
+          
+          <!-- Pagination controls -->
+          <div id="zones-amenities-pagination" style="display: none; padding: 12px; border-top: 1px solid var(--border-soft);">
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Leaflet JS for amenities map -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script>
+    const amenityMap = L.map("amenities-map").setView([29.9457, 78.1642], 14);
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(amenityMap);
+
+    const AMENITY_TYPES = {
+      toilet: { label: "Toilets", iconClass: "fa-solid fa-restroom" },
+      water: { label: "Water", iconClass: "ri-water-flash-line" },
+      medical: { label: "Medical", iconClass: "ri-first-aid-kit-line" },
+      helpdesk: { label: "Help Desk", iconClass: "ri-customer-service-2-line" },
+      food: { label: "Food", iconClass: "ri-restaurant-line" },
+      parking: { label: "Parking", iconClass: "ri-parking-box-line" },
+      accommodation: { label: "Accommodation", iconClass: "ri-hotel-bed-line" },
+      transport: { label: "Transport", iconClass: "ri-bus-2-line" },
+      worship: { label: "Worship", iconClass: "fa-solid fa-hands-praying" },
+      shopping: { label: "Shopping", iconClass: "ri-shopping-bag-2-line" },
+      other: { label: "Other Amenity", iconClass: "ri-map-pin-line" },
+    };
+
+    // Get CSRF token from cookies
+    function getCsrfToken() {
+      const name = 'csrftoken';
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    // Map backend category to frontend type key
+    const CATEGORY_TO_TYPE = {
+      'restroom': 'toilet',
+      'food': 'food',
+      'medical': 'medical',
+      'parking': 'parking',
+      'accommodation': 'accommodation',
+      'transport': 'transport',
+      'worship': 'worship',
+      'shopping': 'shopping',
+    };
+
+    // Store amenities and zones from backend
+    let amenitiesFromBackend = [];
+    let zonesFromBackend = [];
+    let amenityMarkers = [];
+    let amenityMarkerMap = new Map(); // Map marker to amenity ID
+    
+    // Pagination state for zones with amenities
+    let zonesAmenitiesCurrentPage = 1;
+    const zonesAmenitiesPerPage = 10;
+    
+    // Pagination state for amenity list
+    let amenityListCurrentPage = 1;
+    const amenityListPerPage = 10;
+
+    // Fetch amenities from backend
+    async function fetchAmenities() {
+      try {
+        console.log('Fetching amenities from /api/amenities/');
+        const response = await fetch('/api/amenities/');
+        if (!response.ok) {
+          throw new Error(`Failed to fetch amenities: ${response.status} ${response.statusText}`);
+        }
+        const data = await response.json();
+        console.log('Raw API response:', data);
+        
+        // Handle both array and object with results property
+        amenitiesFromBackend = Array.isArray(data) ? data : (data.results || []);
+        console.log(`Fetched ${amenitiesFromBackend.length} amenities from backend`);
+        console.log('Amenities data:', amenitiesFromBackend);
+        
+        if (amenitiesFromBackend.length === 0) {
+          console.warn('No amenities found in backend response');
+        }
+        
+        renderAmenitiesOnMap();
+        updateAmenitySummary();
+        // Fetch zones after amenities
+        await fetchZones();
+      } catch (error) {
+        console.error('Error fetching amenities:', error);
+        // Show error in summary table
+        const tableBody = document.querySelector('#amenity-summary-table tbody');
+        if (tableBody) {
+          tableBody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #ef4444; padding: 20px;">Error loading amenities. Please refresh the page.</td></tr>';
+        }
+      }
+    }
+
+    // Fetch zones from backend
+    async function fetchZones() {
+      try {
+        const response = await fetch('/api/zones/');
+        if (!response.ok) {
+          throw new Error('Failed to fetch zones');
+        }
+        const data = await response.json();
+        zonesFromBackend = Array.isArray(data) ? data : (data.results || []);
+        console.log(`Fetched ${zonesFromBackend.length} zones from backend`);
+        updateZonesWithAmenities();
+      } catch (error) {
+        console.error('Error fetching zones:', error);
+      }
+    }
+
+    // Render amenities on map
+    function renderAmenitiesOnMap() {
+      // Clear existing markers
+      amenityMarkers.forEach(marker => amenityMap.removeLayer(marker));
+      amenityMarkers = [];
+      amenityMarkerMap.clear();
+
+      amenitiesFromBackend.forEach(amenity => {
+        if (amenity.lat && amenity.lng) {
+          const lat = parseFloat(amenity.lat);
+          const lng = parseFloat(amenity.lng);
+          
+          if (!isNaN(lat) && !isNaN(lng)) {
+            const typeKey = CATEGORY_TO_TYPE[amenity.category] || 'other';
+            addAmenityMarker(lat, lng, typeKey, amenity.name, amenity.id, amenity);
+          }
+        }
+      });
+
+      // Fit map to show all amenities
+      if (amenityMarkers.length > 0) {
+        try {
+          const group = new L.featureGroup(amenityMarkers);
+          amenityMap.fitBounds(group.getBounds().pad(0.1));
+        } catch (error) {
+          console.error('Error fitting bounds:', error);
+        }
+      }
+    }
+
+    function addAmenityMarker(lat, lng, typeKey, name, amenityId = null, amenityData = null) {
+      const cfg = AMENITY_TYPES[typeKey] || { label: "Amenity", iconClass: "ri-map-pin-line" };
+      const icon = L.divIcon({
+        className: "amenity-marker",
+        html: `<i class="${cfg.iconClass}"></i>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+      });
+
+      const marker = L.marker([lat, lng], { icon }).addTo(amenityMap);
+      amenityMarkers.push(marker);
+      
+      if (amenityId) {
+        amenityMarkerMap.set(marker, amenityId);
+      }
+
+      const popupId = `amenity-remove-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      let popupContent = `
+        <div style="font-size:12px;min-width:160px;">
+          <div style="font-weight:600;margin-bottom:4px;">${name}</div>
+          <div style="margin-bottom:6px;">${cfg.label}</div>
+      `;
+      
+      if (amenityData && amenityData.description) {
+        popupContent += `<div style="font-size:11px;color:#64748b;margin-bottom:6px;">${amenityData.description}</div>`;
+      }
+      
+      if (amenityData && amenityData.phone) {
+        popupContent += `<div style="font-size:11px;color:#64748b;margin-bottom:6px;">📞 ${amenityData.phone}</div>`;
+      }
+      
+      popupContent += `
+          <button id="${popupId}" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:999px;padding:4px 8px;font-size:11px;cursor:pointer;">
+            Remove
+          </button>
+        </div>
+      `;
+      
+      marker.bindPopup(popupContent);
+
+      marker.on("popupopen", function () {
+        const btn = document.getElementById(popupId);
+        if (btn) {
+          btn.onclick = async function (evt) {
+            evt.preventDefault();
+            evt.stopPropagation();
+            
+            if (amenityId) {
+              // Delete from backend
+              if (confirm(`Are you sure you want to delete "${name}"?`)) {
+                try {
+                  await deleteAmenity(amenityId);
+                  amenityMap.removeLayer(marker);
+                  amenityMarkers = amenityMarkers.filter(m => m !== marker);
+                  amenityMarkerMap.delete(marker);
+                  fetchAmenities(); // Refresh
+                } catch (error) {
+                  console.error('Failed to delete amenity:', error);
+                  alert('Failed to delete amenity. Please try again.');
+                }
+              }
+            } else {
+              // Just remove from map if not saved
+              amenityMap.removeLayer(marker);
+              amenityMarkers = amenityMarkers.filter(m => m !== marker);
+            }
+          };
+        }
+      });
+    }
+
+    // API functions
+    async function createAmenity(amenityData) {
+      try {
+        const response = await fetch('/api/amenities/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCsrfToken()
+          },
+          body: JSON.stringify(amenityData)
+        });
+        
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.detail || 'Failed to create amenity');
+        }
+        return await response.json();
+      } catch (error) {
+        console.error('Error creating amenity:', error);
+        throw error;
+      }
+    }
+
+    async function deleteAmenity(amenityId) {
+      try {
+        const response = await fetch(`/api/amenities/${amenityId}/`, {
+          method: 'DELETE',
+          headers: {
+            'X-CSRFToken': getCsrfToken()
+          }
+        });
+        
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.detail || 'Failed to delete amenity');
+        }
+        return true;
+      } catch (error) {
+        console.error('Error deleting amenity:', error);
+        throw error;
+      }
+    }
+
+    // Update amenities list table with pagination
+    function updateAmenitySummary(page = 1) {
+      const tableBody = document.querySelector('#amenity-summary-table tbody');
+      const paginationDiv = document.getElementById('amenity-summary-pagination');
+      
+      if (!tableBody) {
+        console.error('Amenity list table body not found');
+        return;
+      }
+
+      console.log('Updating amenity list with', amenitiesFromBackend.length, 'amenities');
+
+      // Map category keys to display names
+      const categoryDisplay = {
+        'restroom': 'Public Toilets',
+        'food': 'Food & Water Points',
+        'medical': 'Medical Camps',
+        'parking': 'Parking Areas',
+        'accommodation': 'Accommodation',
+        'transport': 'Transport Hubs',
+        'worship': 'Worship Areas',
+        'shopping': 'Shopping Areas',
+      };
+
+      // Sort amenities by name
+      const sortedAmenities = [...amenitiesFromBackend].sort((a, b) => {
+        return (a.name || '').localeCompare(b.name || '');
+      });
+
+      const totalAmenities = sortedAmenities.length;
+      const totalPages = Math.ceil(totalAmenities / amenityListPerPage);
+      amenityListCurrentPage = Math.max(1, Math.min(page, totalPages));
+
+      // Clear table
+      tableBody.innerHTML = '';
+
+      if (sortedAmenities.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-light); padding: 20px;">No amenities found</td></tr>';
+        if (paginationDiv) paginationDiv.style.display = 'none';
+        return;
+      }
+
+      // Calculate pagination
+      const startIndex = (amenityListCurrentPage - 1) * amenityListPerPage;
+      const endIndex = Math.min(startIndex + amenityListPerPage, totalAmenities);
+      const paginatedAmenities = sortedAmenities.slice(startIndex, endIndex);
+
+      // Render amenities for current page
+      paginatedAmenities.forEach((amenity) => {
+        const row = document.createElement('tr');
+        const categoryName = categoryDisplay[amenity.category] || amenity.category || 'Other';
+        const location = amenity.lat && amenity.lng 
+          ? `${parseFloat(amenity.lat).toFixed(4)}, ${parseFloat(amenity.lng).toFixed(4)}`
+          : 'N/A';
+        
+        row.innerHTML = `
+          <td>${amenity.name || 'Unnamed Amenity'}</td>
+          <td>${categoryName}</td>
+          <td style="font-size: 11px; color: var(--text-medium);">${location}</td>
+          <td><span class="badge badge-green">Operational</span></td>
+        `;
+        tableBody.appendChild(row);
+      });
+      
+      console.log(`Rendered ${paginatedAmenities.length} amenities on page ${amenityListCurrentPage}`);
+
+      // Update pagination controls
+      if (paginationDiv) {
+        if (totalAmenities > amenityListPerPage) {
+          paginationDiv.style.display = 'flex';
+          paginationDiv.style.justifyContent = 'space-between';
+          paginationDiv.style.alignItems = 'center';
+          paginationDiv.style.gap = '12px';
+          
+          paginationDiv.innerHTML = `
+            <div style="font-size: 12px; color: var(--text-medium);">
+              <span>Showing ${startIndex + 1}-${endIndex} of ${totalAmenities}</span>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button 
+                type="button" 
+                id="amenity-list-prev" 
+                class="modal-btn modal-btn-secondary"
+                style="padding: 4px 12px; font-size: 11px;"
+                ${amenityListCurrentPage === 1 ? 'disabled' : ''}
+              >
+                Previous
+              </button>
+              <span style="font-size: 11px; color: var(--text-medium);">Page ${amenityListCurrentPage} of ${totalPages}</span>
+              <button 
+                type="button" 
+                id="amenity-list-next" 
+                class="modal-btn modal-btn-secondary"
+                style="padding: 4px 12px; font-size: 11px;"
+                ${amenityListCurrentPage === totalPages ? 'disabled' : ''}
+              >
+                Next
+              </button>
+            </div>
+          `;
+          
+          // Add event listeners
+          const prevBtn = document.getElementById('amenity-list-prev');
+          const nextBtn = document.getElementById('amenity-list-next');
+          
+          if (prevBtn) {
+            prevBtn.onclick = () => {
+              if (amenityListCurrentPage > 1) {
+                updateAmenitySummary(amenityListCurrentPage - 1);
+              }
+            };
+          }
+          
+          if (nextBtn) {
+            nextBtn.onclick = () => {
+              if (amenityListCurrentPage < totalPages) {
+                updateAmenitySummary(amenityListCurrentPage + 1);
+              }
+            };
+          }
+        } else {
+          paginationDiv.style.display = 'none';
+        }
+      }
+    }
+
+    // Calculate distance between two points (Haversine formula)
+    function getDistance(lat1, lng1, lat2, lng2) {
+      const R = 6371e3; // Earth radius in meters
+      const φ1 = lat1 * Math.PI / 180;
+      const φ2 = lat2 * Math.PI / 180;
+      const Δφ = (lat2 - lat1) * Math.PI / 180;
+      const Δλ = (lng2 - lng1) * Math.PI / 180;
+
+      const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                Math.cos(φ1) * Math.cos(φ2) *
+                Math.sin(Δλ/2) * Math.sin(Δλ/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+      return R * c; // Distance in meters
+    }
+
+    // Check if point is inside polygon (Ray casting algorithm)
+    function isPointInPolygon(lat, lng, polygon) {
+      if (!polygon || !Array.isArray(polygon) || polygon.length < 3) return false;
+      
+      let inside = false;
+      for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+        const xi = polygon[i][0], yi = polygon[i][1];
+        const xj = polygon[j][0], yj = polygon[j][1];
+        
+        const intersect = ((yi > lng) !== (yj > lng)) &&
+          (lat < (xj - xi) * (lng - yi) / (yj - yi) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    // Find amenities near a zone
+    function findAmenitiesForZone(zone) {
+      const nearbyAmenities = [];
+      const maxDistance = 500; // 500 meters radius for circle zones
+      
+      amenitiesFromBackend.forEach(amenity => {
+        if (!amenity.lat || !amenity.lng) return;
+        
+        const amenityLat = parseFloat(amenity.lat);
+        const amenityLng = parseFloat(amenity.lng);
+        
+        if (isNaN(amenityLat) || isNaN(amenityLng)) return;
+        
+        // Check if amenity is in polygon zone
+        if (zone.polygon && Array.isArray(zone.polygon) && zone.polygon.length >= 3) {
+          if (isPointInPolygon(amenityLat, amenityLng, zone.polygon)) {
+            nearbyAmenities.push(amenity);
+          }
+        }
+        // Check if amenity is within radius of circle zone
+        else if (zone.lat && zone.lng) {
+          const zoneLat = parseFloat(zone.lat);
+          const zoneLng = parseFloat(zone.lng);
+          
+          if (!isNaN(zoneLat) && !isNaN(zoneLng)) {
+            const distance = getDistance(zoneLat, zoneLng, amenityLat, amenityLng);
+            if (distance <= maxDistance) {
+              nearbyAmenities.push(amenity);
+            }
+          }
+        }
+      });
+      
+      return nearbyAmenities;
+    }
+
+    // Update zones with amenities table
+    function updateZonesWithAmenities(page = 1) {
+      const tableBody = document.querySelector('#zones-amenities-table tbody');
+      const paginationDiv = document.getElementById('zones-amenities-pagination');
+      
+      if (!tableBody) return;
+
+      // Clear existing rows
+      tableBody.innerHTML = '';
+
+      // Find all zones with their amenities (show all zones, even if no amenities)
+      const zonesWithAmenities = zonesFromBackend
+        .filter(zone => {
+          // Only show zones that have coordinates (can be displayed on map)
+          return (zone.lat && zone.lng) || (zone.polygon && Array.isArray(zone.polygon) && zone.polygon.length > 0);
+        })
+        .map(zone => {
+          const amenities = findAmenitiesForZone(zone);
+          return {
+            zone: zone,
+            amenities: amenities,
+            amenityCount: amenities.length
+          };
+        })
+        .sort((a, b) => {
+          // Sort by amenity count (zones with more amenities first), then by name
+          if (b.amenityCount !== a.amenityCount) {
+            return b.amenityCount - a.amenityCount;
+          }
+          return (a.zone.name || '').localeCompare(b.zone.name || '');
+        });
+
+      const totalZones = zonesWithAmenities.length;
+      const totalPages = Math.ceil(totalZones / zonesAmenitiesPerPage);
+      zonesAmenitiesCurrentPage = Math.max(1, Math.min(page, totalPages));
+
+      if (zonesWithAmenities.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="2" style="text-align: center; color: var(--text-light); padding: 20px;">No zones found</td></tr>';
+        if (paginationDiv) paginationDiv.style.display = 'none';
+        return;
+      }
+
+      // Calculate pagination
+      const startIndex = (zonesAmenitiesCurrentPage - 1) * zonesAmenitiesPerPage;
+      const endIndex = Math.min(startIndex + zonesAmenitiesPerPage, totalZones);
+      const paginatedZones = zonesWithAmenities.slice(startIndex, endIndex);
+
+      // Category display names
+      const categoryDisplay = {
+        'restroom': 'Toilets',
+        'food': 'Food & Water',
+        'medical': 'Medical',
+        'parking': 'Parking',
+        'accommodation': 'Accommodation',
+        'transport': 'Transport',
+        'worship': 'Worship',
+        'shopping': 'Shopping',
+      };
+
+      // Render zones for current page
+      paginatedZones.forEach(({ zone, amenities }) => {
+        const row = document.createElement('tr');
+        
+        // Get unique categories
+        let facilitiesText = 'No facilities';
+        if (amenities.length > 0) {
+          const categories = [...new Set(amenities.map(a => a.category))];
+          facilitiesText = categories
+            .map(cat => categoryDisplay[cat] || cat)
+            .join(', ');
+        }
+        
+        row.innerHTML = `
+          <td>${zone.name || 'Unnamed Zone'}</td>
+          <td>${facilitiesText}</td>
+        `;
+        tableBody.appendChild(row);
+      });
+
+      // Update pagination controls
+      if (paginationDiv) {
+        if (totalZones > zonesAmenitiesPerPage) {
+          paginationDiv.style.display = 'flex';
+          paginationDiv.style.justifyContent = 'space-between';
+          paginationDiv.style.alignItems = 'center';
+          paginationDiv.style.gap = '12px';
+          
+          paginationDiv.innerHTML = `
+            <div style="font-size: 12px; color: var(--text-medium);">
+              <span>Showing ${startIndex + 1}-${endIndex} of ${totalZones}</span>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button 
+                type="button" 
+                id="zones-amenities-prev" 
+                class="modal-btn modal-btn-secondary"
+                style="padding: 4px 12px; font-size: 11px;"
+                ${zonesAmenitiesCurrentPage === 1 ? 'disabled' : ''}
+              >
+                Previous
+              </button>
+              <span style="font-size: 11px; color: var(--text-medium);">Page ${zonesAmenitiesCurrentPage} of ${totalPages}</span>
+              <button 
+                type="button" 
+                id="zones-amenities-next" 
+                class="modal-btn modal-btn-secondary"
+                style="padding: 4px 12px; font-size: 11px;"
+                ${zonesAmenitiesCurrentPage === totalPages ? 'disabled' : ''}
+              >
+                Next
+              </button>
+            </div>
+          `;
+          
+          // Add event listeners
+          const prevBtn = document.getElementById('zones-amenities-prev');
+          const nextBtn = document.getElementById('zones-amenities-next');
+          
+          if (prevBtn) {
+            prevBtn.onclick = () => {
+              if (zonesAmenitiesCurrentPage > 1) {
+                updateZonesWithAmenities(zonesAmenitiesCurrentPage - 1);
+              }
+            };
+          }
+          
+          if (nextBtn) {
+            nextBtn.onclick = () => {
+              if (zonesAmenitiesCurrentPage < totalPages) {
+                updateZonesWithAmenities(zonesAmenitiesCurrentPage + 1);
+              }
+            };
+          }
+        } else {
+          paginationDiv.style.display = 'none';
+        }
+      }
+    }
+
+    const pickerPanel = document.getElementById("amenity-picker-panel");
+    const pickerLatLng = document.getElementById("amenity-picker-latlng");
+    const pickerClose = document.getElementById("amenity-picker-close");
+    const pickerLocationInput = document.getElementById("amenity-location-input");
+    const typeButtons = document.querySelectorAll(".amenity-type-btn[data-amenity-type]");
+
+    let lastAmenityLatLng = null;
+
+    function hideAmenityPicker() {
+      pickerPanel.style.display = "none";
+      lastAmenityLatLng = null;
+    }
+
+    amenityMap.on("click", function (e) {
+      lastAmenityLatLng = e.latlng;
+      pickerLatLng.textContent = `Lat: ${e.latlng.lat.toFixed(5)}  |  Lng: ${e.latlng.lng.toFixed(
+        5
+      )}`;
+      pickerPanel.style.display = "block";
+    });
+
+    if (pickerClose) {
+      pickerClose.addEventListener("click", function (evt) {
+        evt.preventDefault();
+        evt.stopPropagation();
+        hideAmenityPicker();
+      });
+    }
+
+    typeButtons.forEach((btn) => {
+      btn.addEventListener("click", async function (evt) {
+        evt.preventDefault();
+        evt.stopPropagation();
+        if (!lastAmenityLatLng) return;
+
+        const typeKey = this.getAttribute("data-amenity-type");
+        const name =
+          pickerLocationInput.value.trim() ||
+          (AMENITY_TYPES[typeKey] ? AMENITY_TYPES[typeKey].label : "Amenity");
+
+        // Map frontend type to backend category
+        const categoryMap = {
+          'toilet': 'restroom',
+          'water': 'food',
+          'medical': 'medical',
+          'helpdesk': 'medical', // or create a new category
+          'food': 'food',
+          'parking': 'parking',
+          'accommodation': 'accommodation',
+          'transport': 'transport',
+          'worship': 'worship',
+          'shopping': 'shopping',
+          'other': 'other', // Use 'other' category
+        };
+
+        const category = categoryMap[typeKey] || 'food';
+        
+        // Format coordinates
+        const lat = parseFloat(lastAmenityLatLng.lat.toFixed(6));
+        const lng = parseFloat(lastAmenityLatLng.lng.toFixed(6));
+
+        try {
+          // Create amenity in backend
+          const amenityData = {
+            name: name,
+            category: category,
+            latitude: lat,
+            longitude: lng
+          };
+
+          console.log('Creating amenity with data:', amenityData);
+          const savedAmenity = await createAmenity(amenityData);
+          console.log('Amenity created:', savedAmenity);
+          
+          // Refresh amenities from backend
+          fetchAmenities();
+          hideAmenityPicker();
+          alert('Amenity created successfully!');
+        } catch (error) {
+          console.error('Failed to save amenity:', error);
+          alert('Failed to save amenity: ' + (error.message || 'Please try again.'));
+        }
+      });
+    });
+
+    // Fetch amenities on page load
+    fetchAmenities();
+  </script>
+</body>
+</html>
+
+

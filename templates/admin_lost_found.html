@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kumbh Suraksha – Lost / Found</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Icon fonts for sidebar navigation -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <style>
+    :root {
+      --primary-orange: #f97316;
+      --bg-gray: #f1f5f9;
+      --text-dark: #1e293b;
+      --text-medium: #64748b;
+      --text-light: #94a3b8;
+      --border-soft: #e2e8f0;
+      --emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      background: var(--bg-gray);
+      min-height: 100vh;
+      color: var(--text-dark);
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 230px;
+      background: #0f172a;
+      color: #e5e7eb;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-logo-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--primary-orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 16px;
+      box-shadow: 0 6px 14px rgba(249, 115, 22, 0.45);
+    }
+
+    .sidebar-logo-text {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .side-nav-group-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #cbd5f5;
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.05s ease;
+    }
+
+    .nav-item span.nav-icon {
+      width: 18px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .nav-item:hover {
+      background: rgba(148, 163, 184, 0.18);
+    }
+
+    .nav-item.active {
+      background: #f97316;
+      color: #0f172a;
+      transform: translateY(-1px);
+    }
+
+    .nav-item.active span.nav-icon {
+      color: #0f172a;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 32px;
+      flex: 1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .page-sub {
+      font-size: 13px;
+      color: var(--text-medium);
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+      padding: 18px 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead {
+      background: #f8fafc;
+    }
+
+    th,
+    td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--text-medium);
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .action-link {
+      color: var(--primary-orange);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+      }
+
+      .side-nav {
+        flex-direction: row;
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-icon">⛯</div>
+          <div class="sidebar-logo-text">Kumbh Suraksha</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="side-nav-group-title">Overview</div>
+        <nav class="side-nav">
+          <a
+            href="{% url 'kumbh:admin_dashboard' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"
+          >
+            <span class="nav-icon"><i class="ri-dashboard-line"></i></span>
+            <span>Dashboard</span>
+          </a>
+          <a
+            href="{% url 'kumbh:admin_sos_requests' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'admin_sos_requests' %}active{% endif %}"
+          >
+            <span class="nav-icon"><i class="ri-alarm-warning-line"></i></span>
+            <span>SOS Requests</span>
+          </a>
+          <a
+            href="{% url 'kumbh:admin_lost_found' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'admin_lost_found' %}active{% endif %}"
+          >
+            <span class="nav-icon"><i class="ri-compass-3-line"></i></span>
+            <span>Lost / Found</span>
+          </a>
+          <a
+            href="{% url 'kumbh:admin_amenities' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'admin_amenities' %}active{% endif %}"
+          >
+            <span class="nav-icon"><i class="fa-solid fa-restroom"></i></span>
+            <span>Amenities</span>
+          </a>
+          <a
+            href="{% url 'kumbh:admin_crowding_zones' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'admin_crowding_zones' %}active{% endif %}"
+          >
+            <span class="nav-icon"><i class="ri-road-map-line"></i></span>
+            <span>Crowding Zones</span>
+          </a>
+          <a
+            href="{% url 'kumbh:admin_events' %}"
+            class="nav-item {% if request.resolver_match.url_name == 'admin_events' %}active{% endif %}"
+          >
+            <span class="nav-icon"><i class="ri-calendar-line"></i></span>
+            <span>Events</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        Admin Panel • कुंभ सुरक्षा
+      </div>
+    </aside>
+
+    <div class="shell">
+      <header class="topbar">
+        <div>
+          <div class="page-title">Lost / Found Reports</div>
+          <div class="page-sub">Manage lost and found person reports in the Kumbh area</div>
+        </div>
+        <div class="pill">
+          <span style="width: 8px; height: 8px; border-radius: 999px; background: var(--emerald);"></span>
+          <span>{{ lost_found|length }} report{{ lost_found|length|pluralize }}</span>
+        </div>
+      </header>
+
+      <section class="card" style="margin-bottom: 16px;">
+        <form method="get" action="{% url 'kumbh:admin_lost_found' %}" style="display: flex; gap: 12px; align-items: center; padding: 16px;">
+          <input 
+            type="text" 
+            name="search" 
+            value="{{ search_query }}" 
+            placeholder="Search by name, description, or location..." 
+            style="flex: 1; padding: 8px 12px; border: 1px solid var(--border-soft); border-radius: 8px; font-size: 14px;"
+          />
+          <select 
+            name="type" 
+            style="padding: 8px 12px; border: 1px solid var(--border-soft); border-radius: 8px; font-size: 14px;"
+          >
+            <option value="">All Types</option>
+            {% for value, label in type_choices %}
+            <option value="{{ value }}" {% if type_filter == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <select 
+            name="status" 
+            style="padding: 8px 12px; border: 1px solid var(--border-soft); border-radius: 8px; font-size: 14px;"
+          >
+            <option value="">All Statuses</option>
+            {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button 
+            type="submit" 
+            style="padding: 8px 16px; background: var(--primary-orange); color: white; border: none; border-radius: 8px; font-size: 14px; cursor: pointer;"
+          >
+            Filter
+          </button>
+          {% if type_filter or status_filter or search_query %}
+          <a 
+            href="{% url 'kumbh:admin_lost_found' %}" 
+            style="padding: 8px 16px; background: var(--text-light); color: var(--text-dark); border: 1px solid var(--border-soft); border-radius: 8px; font-size: 14px; text-decoration: none;"
+          >
+            Clear
+          </a>
+          {% endif %}
+        </form>
+      </section>
+
+      <section class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Time</th>
+              <th>Type</th>
+              <th>Person/Item Name</th>
+              <th>Reporter</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if lost_found %}
+              {% for report in lost_found %}
+              <tr>
+                <td>#{{ report.id }}</td>
+                <td>
+                  <div>{{ report.created_at|date:"M d" }}</div>
+                  <div style="font-size: 11px; color: var(--text-medium);">{{ report.created_at|time:"H:i" }}</div>
+                </td>
+                <td>
+                  <span class="badge badge-{{ report.report_type }}">
+                    {{ report.get_report_type_display }}
+                  </span>
+                </td>
+                <td>
+                  <div style="font-weight: 500;">{{ report.person_name }}</div>
+                  {% if report.age %}
+                  <div style="font-size: 11px; color: var(--text-medium);">Age: {{ report.age }}</div>
+                  {% endif %}
+                </td>
+                <td>
+                  <div>{{ report.user_email }}</div>
+                  {% if report.user_name %}
+                  <div style="font-size: 11px; color: var(--text-medium);">{{ report.user_name }}</div>
+                  {% endif %}
+                  {% if report.user_phone %}
+                  <div style="font-size: 11px; color: var(--text-medium);">{{ report.user_phone }}</div>
+                  {% endif %}
+                </td>
+                <td>
+                  <div>{{ report.location }}</div>
+                  {% if report.latitude and report.longitude %}
+                  <div style="font-size: 11px; color: var(--text-medium);">
+                    {{ report.latitude|floatformat:4 }}, {{ report.longitude|floatformat:4 }}
+                  </div>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge badge-{{ report.status }}">
+                    {{ report.get_status_display }}
+                  </span>
+                </td>
+                <td>
+                  <a href="{% url 'kumbh:admin_lost_found_detail' report.id %}" class="link">View</a>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 40px; color: var(--text-medium);">
+                  No lost/found reports at this time.
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</body>
+</html>
+
